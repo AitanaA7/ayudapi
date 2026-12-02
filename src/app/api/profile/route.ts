@@ -17,7 +17,12 @@ import { exigirDniVinculado } from "@/lib/auth/sisa-vinculo";
 import { verificarDniGlobal } from "@/lib/auth/verificacion-medico";
 import { decryptSensitiveValue, encryptSensitiveValue } from "@/lib/security/cipher";
 import { createAdminServerClient } from "@/lib/supabase/server";
-import { esTelefonoValido, normalizarFecha, validarPerfilObligatorios } from "@/lib/validation/profile";
+import {
+  esTelefonoValido,
+  normalizarFecha,
+  validarMedidasCorporales,
+  validarPerfilObligatorios,
+} from "@/lib/validation/profile";
 import { detalle400DesdeZod, dniSchema, MENSAJE_DNI_DUPLICADO } from "@/lib/validation/schemas";
 
 export const runtime = "nodejs";
@@ -202,6 +207,12 @@ export async function PUT(req: Request) {
 
   if (errores.length > 0) {
     return jsonError(`Completá los campos obligatorios: ${errores.join(" ")}`, 400);
+  }
+
+  // Rangos de la ERS v4 (Tabla 13.2-A): altura 30–250 cm, peso 1–500 kg.
+  const erroresMedidas = validarMedidasCorporales(input);
+  if (erroresMedidas.length > 0) {
+    return jsonError(`Datos inválidos. ${erroresMedidas.join(" ")}`, 400);
   }
 
   const admin = createAdminServerClient();

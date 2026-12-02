@@ -37,7 +37,16 @@ import { VisibilityTag } from "@/components/shared/visibility-tag";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/utils";
-import { esDniEstrictoValido, esFechaValida, esGeneroValido, esGrupoSanguineoValido, normalizarFecha } from "@/lib/validation/profile";
+import {
+  esDniEstrictoValido,
+  esFechaValida,
+  esGeneroValido,
+  esGrupoSanguineoValido,
+  normalizarFecha,
+  RANGO_ALTURA_CM,
+  RANGO_PESO_KG,
+  validarMedidasCorporales,
+} from "@/lib/validation/profile";
 
 type Severidad = "Crítico" | "Moderado" | "Leve";
 
@@ -397,6 +406,11 @@ export default function CreateProfilePage() {
         setError(`Completá los campos obligatorios: ${faltantes.join(", ")}.`);
         return;
       }
+      const erroresMedidas = validarMedidasCorporales({ altura_cm: height, peso_kg: weight });
+      if (erroresMedidas.length > 0) {
+        setError(erroresMedidas.join(" "));
+        return;
+      }
     }
     setError(null);
     setStep(step + 1);
@@ -515,11 +529,11 @@ export default function CreateProfilePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Altura (cm)</label><VisibilityTag tipo="medicos" /></div>
-                    <input className={INPUT_CLASS} onChange={(e) => setHeight(e.target.value)} placeholder="170" type="number" value={height} />
+                    <input className={INPUT_CLASS} max={RANGO_ALTURA_CM.max} min={RANGO_ALTURA_CM.min} onChange={(e) => setHeight(e.target.value)} placeholder="170" type="number" value={height} />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Peso (kg)</label><VisibilityTag tipo="medicos" /></div>
-                    <input className={INPUT_CLASS} onChange={(e) => setWeight(e.target.value)} placeholder="70" type="number" value={weight} />
+                    <input className={INPUT_CLASS} max={RANGO_PESO_KG.max} min={RANGO_PESO_KG.min} onChange={(e) => setWeight(e.target.value)} placeholder="70" type="number" value={weight} />
                   </div>
                 </div>
               </div>
@@ -704,7 +718,7 @@ export default function CreateProfilePage() {
                     { checked: shareLocation, key: "shareLocation", locked: true, onChange: setShareLocation, title: "Compartir ubicación en emergencias", desc: "Al presionar el botón de alerta, se enviará tu ubicación GPS al SAME y tus contactos ICE." },
                     { checked: publicProfile, key: "publicProfile", locked: true, onChange: setPublicProfile, title: "Perfil público de emergencia", desc: "Cualquier persona con tu QR puede ver tu alias, género, grupo sanguíneo, alergias y condiciones críticas y contactos de emergencia." },
                     { checked: medAccess, key: "medAccess", locked: false, onChange: setMedAccess, title: "Acceso ampliado para médicos verificados", desc: "Los médicos verificados en el padrón SISA pueden acceder a tu historial completo: medicación, notas y estudios." },
-                    { checked: obraReports, key: "obraReports", locked: false, onChange: setObraReports, title: "Reportes a obra social (anonimizado)", desc: "Permite que tu obra social reciba datos de siniestralidad anónimos para mejorar la cobertura." },
+                    { checked: obraReports, key: "obraReports", locked: false, onChange: setObraReports, title: "Reportes anonimizados a obra social", desc: "Permite que tu obra social reciba datos de siniestralidad anónimos para mejorar la cobertura." },
                   ].map(({ checked, key, locked, onChange, title, desc }) => (
                     <div className="flex items-start justify-between gap-4 py-3 border-b border-gray-100 last:border-0" key={key}>
                       <div className="flex-1">

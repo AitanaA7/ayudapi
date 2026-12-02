@@ -223,6 +223,37 @@ export function validarPerfilObligatorios(perfil: {
   return errores;
 }
 
+/**
+ * Rangos de la ERS v4 (RF-PAC-04, Tabla 13.2-A): altura 30–250 cm y peso
+ * 1–500 kg. Ambos campos son opcionales; si se informan, deben estar en rango.
+ */
+export const RANGO_ALTURA_CM = { max: 250, min: 30 } as const;
+export const RANGO_PESO_KG = { max: 500, min: 1 } as const;
+
+function medidaEnRango(valor: unknown, rango: { max: number; min: number }): boolean {
+  if (valor === null || valor === undefined || valor === "") {
+    return true;
+  }
+  let numero = Number.NaN;
+  if (typeof valor === "number") {
+    numero = valor;
+  } else if (typeof valor === "string") {
+    numero = Number(valor);
+  }
+  return Number.isFinite(numero) && numero >= rango.min && numero <= rango.max;
+}
+
+export function validarMedidasCorporales(perfil: { altura_cm?: unknown; peso_kg?: unknown }): string[] {
+  const errores: string[] = [];
+  if (!medidaEnRango(perfil.altura_cm, RANGO_ALTURA_CM)) {
+    errores.push(`La altura debe estar entre ${RANGO_ALTURA_CM.min} y ${RANGO_ALTURA_CM.max} cm.`);
+  }
+  if (!medidaEnRango(perfil.peso_kg, RANGO_PESO_KG)) {
+    errores.push(`El peso debe estar entre ${RANGO_PESO_KG.min} y ${RANGO_PESO_KG.max} kg.`);
+  }
+  return errores;
+}
+
 export function perfilPacienteCompleto(perfil: {
   alias?: unknown;
   fecha_nacimiento?: unknown;
