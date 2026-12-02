@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { EstudioConAcceso, TipoEstudio } from "@/lib/supabase/database";
 
 import { ResponsiveSelect } from "@/components/shared/responsive-select";
+import { VisibilityTag } from "@/components/shared/visibility-tag";
 import { apiFetch } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/utils";
@@ -129,6 +130,7 @@ export function StudyManager({ className }: { className?: string } = {}) {
         <div className="flex-1">
           <h3 className="font-bold text-gray-900">Estudios médicos</h3>
           <p className="text-sm text-gray-500">PDF · JPG · PNG · DICOM · Máx. 10MB por archivo</p>
+          <VisibilityTag className="mt-1" tipo="medicos" />
         </div>
         <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">{estudios.length}</span>
       </div>

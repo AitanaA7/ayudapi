@@ -33,6 +33,7 @@ import { StudyManager } from "@/components/estudios/study-manager";
 import { ResponsiveSelect } from "@/components/shared/responsive-select";
 import { StepIndicator } from "@/components/shared/step-indicator";
 import { Toggle } from "@/components/shared/toggle";
+import { VisibilityTag } from "@/components/shared/visibility-tag";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/utils";
@@ -449,14 +450,14 @@ export default function CreateProfilePage() {
               </div>
               <div className="space-y-5">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 block mb-1">Alias público <span className="text-blue-600">*</span></label>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Alias público <span className="text-blue-600">*</span></label><VisibilityTag tipo="publico" /></div>
                   <p className="text-xs text-gray-400 mb-1.5">Nombre que verá quien te asista. Puede ser solo tu nombre de pila por privacidad.</p>
                   <input className={INPUT_CLASS} onChange={(e) => setAlias(e.target.value)} placeholder="Ej: Carlos M. o simplemente Carlos" type="text" value={alias} />
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-sm font-semibold text-gray-700">Nombre completo</label>
-                    <span className="text-xs text-blue-600">Cifrado · solo médicos autorizados</span>
+                    <VisibilityTag tipo="medicos" />
                   </div>
                   <input className={nombreBloqueado ? cn(INPUT_CLASS, "bg-gray-100 text-gray-500") : INPUT_CLASS} disabled={nombreBloqueado} onChange={(e) => setFullName(e.target.value)} placeholder="Tu nombre legal completo" type="text" value={fullName} />
                   {nombreBloqueado && (
@@ -464,7 +465,7 @@ export default function CreateProfilePage() {
                   )}
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 block mb-1">DNI <span className="text-blue-600">*</span></label>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">DNI <span className="text-blue-600">*</span></label><VisibilityTag tipo="medicos" /></div>
                   <p className="text-xs text-gray-400 mb-1.5">7 u 8 dígitos, sin puntos ni letras. Una sola cuenta por DNI.</p>
                   <input className={dniBloqueado ? cn(INPUT_CLASS, "bg-gray-100 text-gray-500") : INPUT_CLASS} disabled={dniBloqueado} inputMode="numeric" maxLength={8} onChange={(e) => setDni(e.target.value.replace(/\D/g, "").slice(0, 8))} placeholder="Ej: 30123456" type="text" value={dni} />
                   {dniBloqueado && (
@@ -473,11 +474,11 @@ export default function CreateProfilePage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 block mb-1">Fecha de nacimiento <span className="text-blue-600">*</span></label>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Fecha de nacimiento <span className="text-blue-600">*</span></label><VisibilityTag tipo="medicos" /></div>
                     <input className={INPUT_CLASS} onChange={(e) => setBirthDate(e.target.value)} type="date" value={birthDate} />
                   </div>
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 block mb-1">Género <span className="text-blue-600">*</span></label>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Género <span className="text-blue-600">*</span></label><VisibilityTag tipo="publico" /></div>
                     <ResponsiveSelect
                       onChange={setGender}
                       options={[
@@ -494,7 +495,7 @@ export default function CreateProfilePage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 block mb-1">Grupo sanguíneo <span className="text-blue-600">*</span></label>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Grupo sanguíneo <span className="text-blue-600">*</span></label><VisibilityTag tipo="publico" /></div>
                     <ResponsiveSelect
                       onChange={setBloodGroup}
                       options={[
@@ -513,11 +514,11 @@ export default function CreateProfilePage() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 block mb-1">Altura (cm)</label>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Altura (cm)</label><VisibilityTag tipo="medicos" /></div>
                     <input className={INPUT_CLASS} onChange={(e) => setHeight(e.target.value)} placeholder="170" type="number" value={height} />
                   </div>
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 block mb-1">Peso (kg)</label>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1"><label className="text-sm font-semibold text-gray-700 whitespace-nowrap">Peso (kg)</label><VisibilityTag tipo="medicos" /></div>
                     <input className={INPUT_CLASS} onChange={(e) => setWeight(e.target.value)} placeholder="70" type="number" value={weight} />
                   </div>
                 </div>
@@ -534,7 +535,8 @@ export default function CreateProfilePage() {
                   </div>
                   <div>
                     <h2 className="font-bold text-gray-900">Condiciones y alergias críticas</h2>
-                    <p className="text-sm text-amber-600 font-medium">Aparecerán destacadas en tu perfil de emergencia</p>
+                    <p className="text-sm text-amber-600 font-medium">Las de severidad «Crítico» aparecerán destacadas en tu Perfil Público; el resto solo lo verán médicos verificados</p>
+                    <VisibilityTag className="mt-1" tipo="publico-criticas" />
                   </div>
                 </div>
                 <div className="border border-gray-200/80 rounded-xl p-4 mb-3 bg-white">
@@ -592,7 +594,8 @@ export default function CreateProfilePage() {
                   </div>
                   <div>
                     <h2 className="font-bold text-gray-900">Medicación actual</h2>
-                    <p className="text-sm text-gray-500">Se almacena cifrada (Ley 25.326)</p>
+                    <p className="text-sm text-gray-500">Se almacena cifrada (Ley 25.326). No aparece en tu Perfil Público</p>
+                    <VisibilityTag className="mt-1" tipo="cifrado" />
                   </div>
                 </div>
                 <div className="border border-dashed border-gray-300 rounded-xl p-4 mb-3 bg-white">
@@ -628,7 +631,8 @@ export default function CreateProfilePage() {
                   </div>
                   <div>
                     <h2 className="font-bold text-gray-900">Notas para el personal médico</h2>
-                    <p className="text-sm text-blue-500">Solo visible para médicos y paramédicos certificados</p>
+                    <p className="text-sm text-blue-500">Solo visible para médicos verificados. Se almacena cifrada</p>
+                    <VisibilityTag className="mt-1" tipo="cifrado" />
                   </div>
                 </div>
                 <textarea
@@ -651,7 +655,8 @@ export default function CreateProfilePage() {
                   </div>
                   <div>
                     <h2 className="font-bold text-gray-900">Contactos de emergencia</h2>
-                    <p className="text-sm text-gray-500">Serán alertados con tu ubicación si se activa una alarma</p>
+                    <p className="text-sm text-gray-500">Serán alertados con tu ubicación si se activa una alarma. Se muestran en tu Perfil Público</p>
+                    <VisibilityTag className="mt-1" tipo="publico" />
                   </div>
                 </div>
                 {contactos.map((contact, idx) => (
@@ -697,8 +702,8 @@ export default function CreateProfilePage() {
                 <div className="space-y-3 bg-white rounded-xl p-4 border border-gray-200/80">
                   {[
                     { checked: shareLocation, key: "shareLocation", locked: true, onChange: setShareLocation, title: "Compartir ubicación en emergencias", desc: "Al presionar el botón de alerta, se enviará tu ubicación GPS al SAME y tus contactos ICE." },
-                    { checked: publicProfile, key: "publicProfile", locked: true, onChange: setPublicProfile, title: "Perfil público de emergencia", desc: "Cualquier persona con tu QR puede ver tu alias, condiciones críticas y contactos ICE." },
-                    { checked: medAccess, key: "medAccess", locked: false, onChange: setMedAccess, title: "Acceso ampliado para médicos certificados", desc: "Los médicos y paramédicos verificados en el padrón SISA pueden acceder a tu historial completo." },
+                    { checked: publicProfile, key: "publicProfile", locked: true, onChange: setPublicProfile, title: "Perfil público de emergencia", desc: "Cualquier persona con tu QR puede ver tu alias, género, grupo sanguíneo, alergias y condiciones críticas y contactos de emergencia." },
+                    { checked: medAccess, key: "medAccess", locked: false, onChange: setMedAccess, title: "Acceso ampliado para médicos verificados", desc: "Los médicos verificados en el padrón SISA pueden acceder a tu historial completo: medicación, notas y estudios." },
                     { checked: obraReports, key: "obraReports", locked: false, onChange: setObraReports, title: "Reportes a obra social (anonimizado)", desc: "Permite que tu obra social reciba datos de siniestralidad anónimos para mejorar la cobertura." },
                   ].map(({ checked, key, locked, onChange, title, desc }) => (
                     <div className="flex items-start justify-between gap-4 py-3 border-b border-gray-100 last:border-0" key={key}>
